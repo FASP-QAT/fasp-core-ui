@@ -41,7 +41,9 @@ class BroadcastMessageComponent extends Component {
     constructor(props) {
         super(props);
         this.editorRef = React.createRef();
+        this.editorWrapperRef = React.createRef();
         this.imageInputRef = React.createRef();
+        this.selectedImageEl = null;
         this.state = {
             viewMode: 'list', // 'list' (default) or 'compose'
             editingBroadcastId: null,
@@ -72,6 +74,7 @@ class BroadcastMessageComponent extends Component {
             recipientSearchText: '',
             showTextColorMenu: false,
             showHighlightColorMenu: false,
+            selectedImgRect: null,
             lang: localStorage.getItem('lang') || 'en'
         };
 
@@ -271,6 +274,13 @@ class BroadcastMessageComponent extends Component {
         if (this.state.showTextColorMenu || this.state.showHighlightColorMenu) {
             if (!e.target.closest || !e.target.closest('.color-picker-dropdown')) {
                 this.setState({ showTextColorMenu: false, showHighlightColorMenu: false });
+            }
+        }
+        if (this.state.selectedImgRect) {
+            const clickedInsideOverlay = e.target.closest && e.target.closest('.img-resize-overlay');
+            const clickedImg = e.target.tagName === 'IMG' && this.editorRef.current && this.editorRef.current.contains(e.target);
+            if (!clickedInsideOverlay && !clickedImg) {
+                this.clearImageSelection();
             }
         }
     };
@@ -672,6 +682,96 @@ class BroadcastMessageComponent extends Component {
             reader.readAsDataURL(file);
         }
         e.target.value = '';
+    };
+
+    updateImageOverlayRect = (imgEl) => {
+        if (!imgEl || !this.editorWrapperRef.current) {
+            this.clearImageSelection();
+            return;
+        }
+        const wrapperRect = this.editorWrapperRef.current.getBoundingClientRect();
+        const imgRect = imgEl.getBoundingClientRect();
+        this.setState({
+            selectedImgRect: {
+                top: imgRect.top - wrapperRect.top,
+                left: imgRect.left - wrapperRect.left,
+                width: Math.round(imgRect.width),
+                height: Math.round(imgRect.height)
+            }
+        });
+    };
+
+    clearImageSelection = () => {
+        this.selectedImageEl = null;
+        if (this.state.selectedImgRect) {
+            this.setState({ selectedImgRect: null });
+        }
+    };
+
+    handleEditorClick = (e) => {
+        if (e.target && e.target.tagName === 'IMG') {
+            this.selectedImageEl = e.target;
+            this.updateImageOverlayRect(e.target);
+        } else {
+            this.clearImageSelection();
+        }
+    };
+
+    applyImageWidth = (newWidthPx) => {
+        if (!this.selectedImageEl) return;
+        const clamped = Math.max(50, Math.round(newWidthPx));
+        this.selectedImageEl.style.width = `${clamped}px`;
+        this.selectedImageEl.style.maxWidth = '100%';
+        this.selectedImageEl.style.height = 'auto';
+        this.selectedImageEl.setAttribute('width', String(clamped));
+        this.updateImageOverlayRect(this.selectedImageEl);
+        this.handleBodyInput();
+    };
+
+    applyImagePercent = (pct) => {
+        if (!this.editorRef.current || !this.selectedImageEl) return;
+        const maxContentWidth = Math.max(100, this.editorRef.current.clientWidth - 28);
+        this.applyImageWidth(maxContentWidth * pct);
+    };
+
+    removeSelectedImage = () => {
+        if (!this.selectedImageEl) return;
+        const img = this.selectedImageEl;
+        this.clearImageSelection();
+        if (img.parentNode) {
+            img.parentNode.removeChild(img);
+        }
+        this.handleBodyInput();
+    };
+
+    handleImageResizeMouseDown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!this.selectedImageEl || !this.editorRef.current) return;
+
+        const startX = e.clientX;
+        const startWidth = this.selectedImageEl.getBoundingClientRect().width;
+        const maxContentWidth = Math.max(100, this.editorRef.current.clientWidth - 28);
+
+        const onMouseMove = (moveEvent) => {
+            if (!this.selectedImageEl) return;
+            const deltaX = moveEvent.clientX - startX;
+            const nextWidth = Math.max(50, Math.min(maxContentWidth, Math.round(startWidth + deltaX)));
+            this.selectedImageEl.style.width = `${nextWidth}px`;
+            this.selectedImageEl.style.maxWidth = '100%';
+            this.selectedImageEl.style.height = 'auto';
+            this.selectedImageEl.setAttribute('width', String(nextWidth));
+            this.updateImageOverlayRect(this.selectedImageEl);
+        };
+
+        const onMouseUp = () => {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            this.handleBodyInput();
+        };
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
     };
 
     formatText = (command, value = null) => {
@@ -1643,28 +1743,91 @@ class BroadcastMessageComponent extends Component {
                                                     </div>
 
                                                     {/* Editable content area */}
-                                                    <div
-                                                        ref={this.editorRef}
-                                                        contentEditable
-                                                        suppressContentEditableWarning
-                                                        onFocus={this.handleEditorFocus}
-                                                        onInput={this.handleBodyInput}
-                                                        onPaste={this.handleEditorPaste}
-                                                        data-placeholder={i18n.t('static.broadcast.bodyPlaceholder', 'Compose your announcement message here...')}
-                                                        className="form-control"
-                                                        style={{
-                                                            minHeight: '260px',
-                                                            maxHeight: '480px',
-                                                            height: 'auto',
-                                                            overflowY: 'auto',
-                                                            lineHeight: '1.6',
-                                                            fontSize: '14px',
-                                                            padding: '12px 14px',
-                                                            backgroundColor: '#ffffff',
-                                                            border: '1px solid #ced4da',
-                                                            borderRadius: '0.25rem'
-                                                        }}
-                                                    />
+                                                    <div ref={this.editorWrapperRef} style={{ position: 'relative' }}>
+                                                        <div
+                                                            ref={this.editorRef}
+                                                            contentEditable
+                                                            suppressContentEditableWarning
+                                                            onFocus={this.handleEditorFocus}
+                                                            onInput={() => { this.clearImageSelection(); this.handleBodyInput(); }}
+                                                            onPaste={this.handleEditorPaste}
+                                                            onClick={this.handleEditorClick}
+                                                            onScroll={this.clearImageSelection}
+                                                            data-placeholder={i18n.t('static.broadcast.bodyPlaceholder', 'Compose your announcement message here...')}
+                                                            className="form-control"
+                                                            style={{
+                                                                minHeight: '260px',
+                                                                maxHeight: '480px',
+                                                                height: 'auto',
+                                                                overflowY: 'auto',
+                                                                lineHeight: '1.6',
+                                                                fontSize: '14px',
+                                                                padding: '12px 14px',
+                                                                backgroundColor: '#ffffff',
+                                                                border: '1px solid #ced4da',
+                                                                borderRadius: '0.25rem'
+                                                            }}
+                                                        />
+                                                        {this.state.selectedImgRect && (
+                                                            <div
+                                                                className="img-resize-overlay"
+                                                                style={{
+                                                                    position: 'absolute',
+                                                                    top: `${this.state.selectedImgRect.top}px`,
+                                                                    left: `${this.state.selectedImgRect.left}px`,
+                                                                    width: `${this.state.selectedImgRect.width}px`,
+                                                                    height: `${this.state.selectedImgRect.height}px`,
+                                                                    border: '2px solid #20a8d8',
+                                                                    pointerEvents: 'none',
+                                                                    boxSizing: 'border-box',
+                                                                    zIndex: 10
+                                                                }}
+                                                            >
+                                                                <div
+                                                                    style={{
+                                                                        position: 'absolute',
+                                                                        top: '-30px',
+                                                                        left: 0,
+                                                                        background: '#2f353a',
+                                                                        color: '#ffffff',
+                                                                        borderRadius: '4px',
+                                                                        padding: '2px 6px',
+                                                                        fontSize: '11px',
+                                                                        display: 'flex',
+                                                                        alignItems: 'center',
+                                                                        gap: '4px',
+                                                                        whiteSpace: 'nowrap',
+                                                                        pointerEvents: 'auto',
+                                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+                                                                    }}
+                                                                >
+                                                                    <span>{this.state.selectedImgRect.width}px</span>
+                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.25); }}>25%</button>
+                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.5); }}>50%</button>
+                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.75); }}>75%</button>
+                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(1); }}>100%</button>
+                                                                    <button type="button" className="btn btn-xs btn-link text-danger p-0 px-1" style={{ fontSize: '12px', fontWeight: 'bold' }} title="Remove Image" onMouseDown={(e) => { e.preventDefault(); this.removeSelectedImage(); }}>×</button>
+                                                                </div>
+                                                                <div
+                                                                    onMouseDown={this.handleImageResizeMouseDown}
+                                                                    title="Drag to resize"
+                                                                    style={{
+                                                                        position: 'absolute',
+                                                                        right: '-6px',
+                                                                        bottom: '-6px',
+                                                                        width: '12px',
+                                                                        height: '12px',
+                                                                        backgroundColor: '#20a8d8',
+                                                                        border: '2px solid #ffffff',
+                                                                        borderRadius: '2px',
+                                                                        cursor: 'nwse-resize',
+                                                                        pointerEvents: 'auto',
+                                                                        boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </FormGroup>
                                             </Col>
                                         </Row>
