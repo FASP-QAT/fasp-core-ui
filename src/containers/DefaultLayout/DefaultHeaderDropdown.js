@@ -405,10 +405,9 @@ class DefaultHeaderDropdown extends Component {
                             <Badge color="danger" style={{ fontSize: '12px', padding: '5px 10px', fontWeight: '500', display: 'inline-block' }}>{i18n.t('static.broadcast.optedOut', 'Opted Out')}</Badge>
                           )}
                         </td>
-                        <td className="align-middle text-center ShowdecimalClr" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
+                        <td className="align-middle text-center ShowdecimalClr notification-pref-switch" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
                           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                             <Switch
-                              className="form-check form-switch"
                               checked={isSubscribed}
                               disabled={isMandatory}
                               color="primary"
