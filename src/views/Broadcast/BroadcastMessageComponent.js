@@ -691,12 +691,14 @@ class BroadcastMessageComponent extends Component {
         }
         const wrapperRect = this.editorWrapperRef.current.getBoundingClientRect();
         const imgRect = imgEl.getBoundingClientRect();
+        const mode = imgEl.getAttribute('data-size-mode') || null;
         this.setState({
             selectedImgRect: {
                 top: imgRect.top - wrapperRect.top,
                 left: imgRect.left - wrapperRect.left,
                 width: Math.round(imgRect.width),
-                height: Math.round(imgRect.height)
+                height: Math.round(imgRect.height),
+                mode
             }
         });
     };
@@ -717,21 +719,40 @@ class BroadcastMessageComponent extends Component {
         }
     };
 
-    applyImageWidth = (newWidthPx) => {
+    applyImageWidth = (newWidthPx, mode = null) => {
         if (!this.selectedImageEl) return;
         const clamped = Math.max(50, Math.round(newWidthPx));
         this.selectedImageEl.style.width = `${clamped}px`;
         this.selectedImageEl.style.maxWidth = '100%';
         this.selectedImageEl.style.height = 'auto';
         this.selectedImageEl.setAttribute('width', String(clamped));
+        if (mode) {
+            this.selectedImageEl.setAttribute('data-size-mode', mode);
+        } else {
+            this.selectedImageEl.removeAttribute('data-size-mode');
+        }
         this.updateImageOverlayRect(this.selectedImageEl);
         this.handleBodyInput();
     };
 
-    applyImagePercent = (pct) => {
+    applyImagePreset = (mode) => {
         if (!this.editorRef.current || !this.selectedImageEl) return;
         const maxContentWidth = Math.max(100, this.editorRef.current.clientWidth - 28);
-        this.applyImageWidth(maxContentWidth * pct);
+        const naturalWidth = this.selectedImageEl.naturalWidth || maxContentWidth;
+
+        if (mode === 'small') {
+            this.applyImageWidth(Math.min(250, naturalWidth), 'small');
+        } else if (mode === 'best') {
+            this.applyImageWidth(Math.min(naturalWidth, Math.min(maxContentWidth, 620)), 'best');
+        } else if (mode === 'original') {
+            this.selectedImageEl.style.width = `${naturalWidth}px`;
+            this.selectedImageEl.style.maxWidth = '100%';
+            this.selectedImageEl.style.height = 'auto';
+            this.selectedImageEl.setAttribute('width', String(naturalWidth));
+            this.selectedImageEl.setAttribute('data-size-mode', 'original');
+            this.updateImageOverlayRect(this.selectedImageEl);
+            this.handleBodyInput();
+        }
     };
 
     removeSelectedImage = () => {
@@ -744,7 +765,7 @@ class BroadcastMessageComponent extends Component {
         this.handleBodyInput();
     };
 
-    handleImageResizeMouseDown = (e) => {
+    handleImageResizeMouseDown = (e, horizontalDir = 1) => {
         e.preventDefault();
         e.stopPropagation();
         if (!this.selectedImageEl || !this.editorRef.current) return;
@@ -755,12 +776,13 @@ class BroadcastMessageComponent extends Component {
 
         const onMouseMove = (moveEvent) => {
             if (!this.selectedImageEl) return;
-            const deltaX = moveEvent.clientX - startX;
+            const deltaX = (moveEvent.clientX - startX) * horizontalDir;
             const nextWidth = Math.max(50, Math.min(maxContentWidth, Math.round(startWidth + deltaX)));
             this.selectedImageEl.style.width = `${nextWidth}px`;
             this.selectedImageEl.style.maxWidth = '100%';
             this.selectedImageEl.style.height = 'auto';
             this.selectedImageEl.setAttribute('width', String(nextWidth));
+            this.selectedImageEl.removeAttribute('data-size-mode');
             this.updateImageOverlayRect(this.selectedImageEl);
         };
 
@@ -1142,6 +1164,7 @@ class BroadcastMessageComponent extends Component {
             : '';
 
         const textOnly = messageBody ? messageBody.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim() : '';
+        const hasImg = messageBody ? /<img\b/i.test(messageBody) : false;
 
         jexcel.setDictionary({
             Show: " ",
@@ -1777,53 +1800,79 @@ class BroadcastMessageComponent extends Component {
                                                                     left: `${this.state.selectedImgRect.left}px`,
                                                                     width: `${this.state.selectedImgRect.width}px`,
                                                                     height: `${this.state.selectedImgRect.height}px`,
-                                                                    border: '2px solid #20a8d8',
+                                                                    border: '1.5px solid #1a73e8',
                                                                     pointerEvents: 'none',
                                                                     boxSizing: 'border-box',
                                                                     zIndex: 10
                                                                 }}
                                                             >
+                                                                {/* Gmail-style floating bar below image */}
                                                                 <div
                                                                     style={{
                                                                         position: 'absolute',
-                                                                        top: '-30px',
+                                                                        bottom: '-34px',
                                                                         left: 0,
-                                                                        background: '#2f353a',
-                                                                        color: '#ffffff',
+                                                                        background: '#ffffff',
+                                                                        border: '1px solid #dadce0',
                                                                         borderRadius: '4px',
-                                                                        padding: '2px 6px',
-                                                                        fontSize: '11px',
+                                                                        padding: '4px 10px',
+                                                                        fontSize: '12px',
                                                                         display: 'flex',
                                                                         alignItems: 'center',
-                                                                        gap: '4px',
+                                                                        gap: '6px',
                                                                         whiteSpace: 'nowrap',
                                                                         pointerEvents: 'auto',
-                                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+                                                                        boxShadow: '0 2px 6px rgba(0,0,0,0.16)'
                                                                     }}
                                                                 >
-                                                                    <span>{this.state.selectedImgRect.width}px</span>
-                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.25); }}>25%</button>
-                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.5); }}>50%</button>
-                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(0.75); }}>75%</button>
-                                                                    <button type="button" className="btn btn-xs btn-link text-white p-0 px-1" style={{ fontSize: '11px' }} onMouseDown={(e) => { e.preventDefault(); this.applyImagePercent(1); }}>100%</button>
-                                                                    <button type="button" className="btn btn-xs btn-link text-danger p-0 px-1" style={{ fontSize: '12px', fontWeight: 'bold' }} title="Remove Image" onMouseDown={(e) => { e.preventDefault(); this.removeSelectedImage(); }}>×</button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-link p-0"
+                                                                        style={{ fontSize: '12px', color: this.state.selectedImgRect.mode === 'small' ? '#202124' : '#5e35b1', fontWeight: this.state.selectedImgRect.mode === 'small' ? '700' : '400', textDecoration: 'none' }}
+                                                                        onMouseDown={(e) => { e.preventDefault(); this.applyImagePreset('small'); }}
+                                                                    >Small</button>
+                                                                    <span style={{ color: '#dadce0' }}>|</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-link p-0"
+                                                                        style={{ fontSize: '12px', color: this.state.selectedImgRect.mode === 'best' ? '#202124' : '#5e35b1', fontWeight: this.state.selectedImgRect.mode === 'best' ? '700' : '400', textDecoration: 'none' }}
+                                                                        onMouseDown={(e) => { e.preventDefault(); this.applyImagePreset('best'); }}
+                                                                    >Best fit</button>
+                                                                    <span style={{ color: '#dadce0' }}>|</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-link p-0"
+                                                                        style={{ fontSize: '12px', color: this.state.selectedImgRect.mode === 'original' ? '#202124' : '#5e35b1', fontWeight: this.state.selectedImgRect.mode === 'original' ? '700' : '400', textDecoration: 'none' }}
+                                                                        onMouseDown={(e) => { e.preventDefault(); this.applyImagePreset('original'); }}
+                                                                    >Original size</button>
+                                                                    <span style={{ color: '#dadce0' }}>|</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-link p-0"
+                                                                        style={{ fontSize: '12px', color: '#5e35b1', textDecoration: 'none' }}
+                                                                        onMouseDown={(e) => { e.preventDefault(); this.removeSelectedImage(); }}
+                                                                    >Remove</button>
                                                                 </div>
+                                                                {/* 4 Corner Drag Handles */}
                                                                 <div
-                                                                    onMouseDown={this.handleImageResizeMouseDown}
+                                                                    onMouseDown={(e) => this.handleImageResizeMouseDown(e, -1)}
                                                                     title="Drag to resize"
-                                                                    style={{
-                                                                        position: 'absolute',
-                                                                        right: '-6px',
-                                                                        bottom: '-6px',
-                                                                        width: '12px',
-                                                                        height: '12px',
-                                                                        backgroundColor: '#20a8d8',
-                                                                        border: '2px solid #ffffff',
-                                                                        borderRadius: '2px',
-                                                                        cursor: 'nwse-resize',
-                                                                        pointerEvents: 'auto',
-                                                                        boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
-                                                                    }}
+                                                                    style={{ position: 'absolute', left: '-5px', top: '-5px', width: '10px', height: '10px', backgroundColor: '#1a73e8', border: '1.5px solid #ffffff', cursor: 'nwse-resize', pointerEvents: 'auto' }}
+                                                                />
+                                                                <div
+                                                                    onMouseDown={(e) => this.handleImageResizeMouseDown(e, 1)}
+                                                                    title="Drag to resize"
+                                                                    style={{ position: 'absolute', right: '-5px', top: '-5px', width: '10px', height: '10px', backgroundColor: '#1a73e8', border: '1.5px solid #ffffff', cursor: 'nesw-resize', pointerEvents: 'auto' }}
+                                                                />
+                                                                <div
+                                                                    onMouseDown={(e) => this.handleImageResizeMouseDown(e, -1)}
+                                                                    title="Drag to resize"
+                                                                    style={{ position: 'absolute', left: '-5px', bottom: '-5px', width: '10px', height: '10px', backgroundColor: '#1a73e8', border: '1.5px solid #ffffff', cursor: 'nesw-resize', pointerEvents: 'auto' }}
+                                                                />
+                                                                <div
+                                                                    onMouseDown={(e) => this.handleImageResizeMouseDown(e, 1)}
+                                                                    title="Drag to resize"
+                                                                    style={{ position: 'absolute', right: '-5px', bottom: '-5px', width: '10px', height: '10px', backgroundColor: '#1a73e8', border: '1.5px solid #ffffff', cursor: 'nwse-resize', pointerEvents: 'auto' }}
                                                                 />
                                                             </div>
                                                         )}
@@ -1868,7 +1917,7 @@ class BroadcastMessageComponent extends Component {
                                                 color="success"
                                                 className="mr-1 float-right"
                                                 size="md"
-                                                disabled={sending || savingDraft || recipientCount === 0 || !subject.trim() || !textOnly}
+                                                disabled={sending || savingDraft || recipientCount === 0 || !subject.trim() || (!textOnly && !hasImg)}
                                             >
                                                 <i className="fa fa-paper-plane mr-1"></i> {sending ? i18n.t('static.common.loading') : i18n.t('static.broadcast.send', 'Send Broadcast')}
                                             </Button>
