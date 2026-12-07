@@ -3733,7 +3733,7 @@
   "static.user.notesPlaceholder": "Enter internal comments (e.g., who approved or requested this account)",
   "static.user.activateAutoInactivatedUser": "Activate Account",
   "static.user.autoInactivatedStatus": "Auto-Inactivated",
-  "static.message.login.autoInactivated": "Your account has been deactivated due to inactivity. Please contact your Realm Administrator or Application Administrator to reactivate your account.",
+  "static.message.login.autoInactivated": "Your account has been deactivated due to inactivity. Please take out a QAT Helpdesk ticket to reactivate your account.",
   "static.user.confirmActivate": "Are you sure you want to activate this auto-inactivated account?",
   "static.user.activateAutoInactivatedUserSuccess": "User account has been activated successfully",
   "static.validated.noOfDaysForInactivityReminder": "Please enter days of inactivity before reminder email",

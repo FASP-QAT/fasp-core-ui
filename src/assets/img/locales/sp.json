@@ -3723,5 +3723,6 @@
   "static.currency.conversionrateusd": "Tasa de cambio a USD",
   "static.logout.confirmLogout": "¿Desea cerrar la sesión?",
   "static.common.node": "Nodo",
-  "static.pipeline.pipelineConvertorLinux": "Linux"
+  "static.pipeline.pipelineConvertorLinux": "Linux",
+  "static.message.login.autoInactivated": "Su cuenta ha sido desactivada debido a inactividad. Por favor, envíe un ticket al servicio de asistencia técnica de QAT para reactivar su cuenta."
 }
