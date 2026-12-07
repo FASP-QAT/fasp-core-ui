@@ -3815,5 +3815,6 @@
   "static.program.programsUsingEntity": "Programas usando {{entityname}}",
   "static.program.noProgramsFound": "Nenhum programa está usando esta unidade no momento.",
   "static.broadcast.bouncebackNotice": "As devoluções não são rastreadas no QAT. Verifique a caixa de entrada noreply@quantificationanalytics.org para e-mails devolvidos e atualize os usuários adequadamente.",
-  "static.broadcast.communityDesc": "Boletins informativos e anúncios gerais (novos recursos, atualizações de rotina do QMT/QGC)"
+  "static.broadcast.communityDesc": "Boletins informativos e anúncios gerais (novos recursos, atualizações de rotina do QMT/QGC)",
+  "static.message.login.autoInactivated": "Sua conta foi desativada devido à inatividade. Por favor, abra um ticket no helpdesk do QAT para reativar sua conta."
 }
