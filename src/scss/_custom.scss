@@ -15099,6 +15099,45 @@ label.arrow_label:before {
   color: #495057 !important;
 }
 
+.consumptionDataEntryTable.standardReadonlyGray .jss > tbody > tr > td.readonly,
+.consumptionDataEntryTable.standardReadonlyGray .jexcel > tbody > tr > td.readonly {
+  background-color: #cfcdc9 !important;
+  color: #212721 !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray .jss > tbody > tr > td.readonly.jss_dropdown,
+.consumptionDataEntryTable.standardReadonlyGray .jexcel > tbody > tr > td.readonly.jss_dropdown {
+  background-image: none !important;
+  padding-right: 4px !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray .jss_container,
+.consumptionDataEntryTable.standardReadonlyGray .jss_worksheet,
+.consumptionDataEntryTable.standardReadonlyGray .jss_table_container,
+.consumptionDataEntryTable.standardReadonlyGray .jss_content {
+  max-width: 100% !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray .jss_container {
+  display: block !important;
+  width: 100% !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray .jss_table_container {
+  width: 100% !important;
+  overflow-x: auto !important;
+}
+
+.consumptionDataEntryTable.standardReadonlyGray .jss_content {
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+
 .shipmentDataEntryTable .jss_content {
   max-height: calc(100vh - 213px) !important;
   // overflow: scroll !important;
