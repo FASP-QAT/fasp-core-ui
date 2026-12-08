@@ -259,8 +259,9 @@ export default class PlanningUnitListComponent extends Component {
         PlanningUnitService.getPlanningUnitByTracerCategoryProductCategoryAndForecastingUnit(json)
             .then(response => {
                 this.changedRows.clear();
+                let puList = (response.data || []).slice().sort((a, b) => (a.planningUnitId || 0) - (b.planningUnitId || 0));
                 this.setState({
-                    planningUnitList: response.data || [],
+                    planningUnitList: puList,
                     loading: false,
                     isChanged: false,
                     validationErrors: []
@@ -325,11 +326,11 @@ export default class PlanningUnitListComponent extends Component {
             columnDrag: false,
             columns: [
                 { title: i18n.t('static.dataEntry.planningUnitId'), type: 'text', readOnly: true, width: 80 },
-                { title: `${i18n.t('static.planningUnit.associatedForecastingUnit')} *`, type: 'dropdown', source: forecastingUnits, width: 300, autocomplete: true },
-                { title: `${i18n.t('static.planningUnit.labelMultiplier')} *`, type: 'numeric', width: 120, mask: '#,##0', decimal: '.' },
-                { title: `${i18n.t('static.product.productName')} *`, type: 'text', width: 250 },
-                { title: `${i18n.t('static.planningUnit.planningUnitOfMeasure')} *`, type: 'dropdown', source: units, width: 160, autocomplete: true },
-                { title: i18n.t('static.common.status'), type: 'dropdown', source: [{ id: '1', name: i18n.t('static.common.active') }, { id: '0', name: i18n.t('static.common.disabled') }], width: 100 },
+                { title: `${i18n.t('static.planningUnit.associatedForecastingUnit')} *`, type: 'dropdown', source: forecastingUnits, width: 300, autocomplete: true, readOnly: !isEditable },
+                { title: `${i18n.t('static.planningUnit.labelMultiplier')} *`, type: 'numeric', width: 120, mask: '#,##0', decimal: '.', readOnly: !isEditable },
+                { title: `${i18n.t('static.product.productName')} *`, type: 'text', width: 250, readOnly: !isEditable },
+                { title: `${i18n.t('static.planningUnit.planningUnitOfMeasure')} *`, type: 'dropdown', source: units, width: 160, autocomplete: true, readOnly: !isEditable },
+                { title: i18n.t('static.common.status'), type: 'dropdown', source: [{ id: '1', name: i18n.t('static.common.active') }, { id: '0', name: i18n.t('static.common.disabled') }], width: 100, readOnly: !isEditable },
                 { title: i18n.t('static.program.noOfProgramsUsingPU'), type: 'text', readOnly: true, width: 120 },
                 { title: i18n.t('static.common.lastModifiedBy'), type: 'text', readOnly: true, width: 120 },
                 { title: i18n.t('static.common.lastModifiedDate'), type: 'calendar', options: { format: JEXCEL_DATE_FORMAT_SM }, readOnly: true, width: 130 },
@@ -408,14 +409,9 @@ export default class PlanningUnitListComponent extends Component {
             }.bind(this),
             onchange: this.changed,
             onbeforepaste: function (instance, data, x, y) {
-                if (data && data.length > 0) {
-                    let targetY = y !== undefined && y !== null ? parseInt(y) : 0;
-                    let totalRows = instance.getJson(null, false).length;
-                    let neededRows = (targetY + data.length) - totalRows;
-                    if (neededRows > 0) {
-                        for (let k = 0; k < neededRows; k++) {
-                            instance.insertRow([0, '', 1, '', '', '1', 0, '', null, 1]);
-                        }
+                if (Array.isArray(data)) {
+                    while (data.length > 1 && Array.isArray(data[data.length - 1]) && data[data.length - 1].every(cell => cell === '' || cell === null || cell === undefined)) {
+                        data.pop();
                     }
                 }
                 return data;
@@ -507,6 +503,9 @@ export default class PlanningUnitListComponent extends Component {
             for (let y = 0; y < json.length; y++) {
                 if (!json[y][0] || json[y][0] === '' || json[y][0] === 0 || json[y][0] === '0') {
                     this.el.setValueFromCoords(0, y, 0, true);
+                    if (json[y][6] === '' || json[y][6] === null || json[y][6] === undefined) {
+                        this.el.setValueFromCoords(6, y, 0, true);
+                    }
                     this.el.setValueFromCoords(9, y, 1, true);
                     this.changedRows.add(y);
                 }
@@ -680,7 +679,7 @@ export default class PlanningUnitListComponent extends Component {
                         res.data.spProgramListActive.forEach(item => {
                             combinedProgramList.push({
                                 code: item.code || (item.program ? item.program.code : '-'),
-                                module: i18n.t('static.supplyPlan.supplyPlan'),
+                                module: i18n.t('static.dashboard.supplyPlan'),
                                 status: 1
                             });
                         });
@@ -703,7 +702,7 @@ export default class PlanningUnitListComponent extends Component {
                         res.data.spProgramListDisabled.forEach(item => {
                             inActivePrograms.push({
                                 code: item.code || (item.program ? item.program.code : '-'),
-                                module: i18n.t('static.supplyPlan.supplyPlan'),
+                                module: i18n.t('static.dashboard.supplyPlan'),
                                 status: 0
                             });
                         });
@@ -996,7 +995,7 @@ export default class PlanningUnitListComponent extends Component {
                         forecastingUnitId: fuId
                     },
                     unit: {
-                        unitId: uId
+                        id: uId
                     },
                     multiplier: multiplier,
                     label: {
@@ -1048,9 +1047,12 @@ export default class PlanningUnitListComponent extends Component {
                     this.setState({
                         isChanged: false,
                         message: 'static.message.updateSuccess',
+                        errorMessage: '',
                         color: 'green',
                         loading: false
                     }, () => {
+                        hideFirstComponent();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                         this.filterData();
                     });
                 } else {
@@ -1269,24 +1271,16 @@ export default class PlanningUnitListComponent extends Component {
                     <div className="Card-header-addicon">
                         <div className="card-header-actions">
                             <div className="card-header-action d-flex align-items-center">
-                                {hasAddRole && (
-                                    <a
-                                        href="javascript:void(0);"
-                                        className="d-flex align-items-center"
-                                        title={i18n.t('static.common.addEntity', { entityname })}
-                                        onClick={(e) => { e.preventDefault(); this.addNewPlanningUnit(); }}
-                                    >
-                                        <i className="fa fa-plus-square"></i>
-                                    </a>
-                                )}
                                 {(hasEditRole || hasAddRole) && (
                                     <a
                                         href="javascript:void(0);"
-                                        className="ml-2 d-flex align-items-center"
+                                        className="d-flex align-items-center"
                                         title={i18n.t('static.bulk.downloadTemplateBulkAdding')}
                                         onClick={(e) => { e.preventDefault(); this.exportTemplate(); }}
                                     >
-                                        <i className="fa fa-pencil-square-o"></i>
+                                        <span style={{ cursor: 'pointer' }}>
+                                            <small className="supplyplanformulas">{i18n.t('static.dataentry.downloadTemplate')}</small>
+                                        </span>
                                     </a>
                                 )}
                                 <img
@@ -1394,7 +1388,7 @@ export default class PlanningUnitListComponent extends Component {
                             </div>
                         </Col>
 
-                        <div className="consumptionDataEntryTable" style={{ display: this.state.loading ? "none" : "block" }}>
+                        <div className="consumptionDataEntryTable standardReadonlyGray" style={{ display: this.state.loading ? "none" : "block" }}>
                             <div id="tableDiv"></div>
                         </div>
 
@@ -1459,7 +1453,7 @@ export default class PlanningUnitListComponent extends Component {
                 {/* Programs Modal */}
                 <Modal isOpen={this.state.programsModal} toggle={this.toggleProgramsModal} className="modal-md">
                     <ModalHeader toggle={this.toggleProgramsModal}>
-                        <strong>{i18n.t('static.program.programsUsingEntity', { entityname: this.state.selectedEntityName })}</strong>
+                        {i18n.t('static.program.programsUsingEntity', { entityname: this.state.selectedEntityName })}
                     </ModalHeader>
                     <ModalBody>
                         {this.state.programsLoading ? (
