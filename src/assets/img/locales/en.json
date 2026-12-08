@@ -3849,5 +3849,7 @@
   "static.program.programsUsingEntity": "Programs using {{entityname}}",
   "static.program.noProgramsFound": "No programs are currently using this unit.",
   "static.broadcast.bouncebackNotice": "Bouncebacks are not tracked in QAT. Please check the noreply@quantificationanalytics.org email inbox for bounceback emails where delivery failed and update users accordingly.",
-  "static.broadcast.communityDesc": "Newsletters and general announcements (new features, routine QMT/QGC updates)"
+  "static.broadcast.communityDesc": "Newsletters and general announcements (new features, routine QMT/QGC updates)",
+  "static.program.resetConfirm": "Are you sure you want to reset all changes?",
+  "static.common.cancelConfirm": "Are you sure you want to cancel? Unsaved changes will be lost."
 }
