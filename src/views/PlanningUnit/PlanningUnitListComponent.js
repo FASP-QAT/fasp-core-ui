@@ -368,7 +368,7 @@ export default class PlanningUnitListComponent extends Component {
                 if (y != null) {
                     let rowId = obj.getValueFromCoords(0, y);
                     let rowName = obj.getValueFromCoords(3, y);
-                    if (rowId && parseInt(rowId) > 0) {
+                    if (isEditable && rowId && parseInt(rowId) > 0) {
                         items.push({
                             title: i18n.t('static.program.viewProgramsUsingEntity', { entityname: i18n.t('static.planningunit.planningunit') }),
                             onclick: function () {
@@ -602,7 +602,7 @@ export default class PlanningUnitListComponent extends Component {
         if (localStorage.getItem("sessionType") === 'Online') {
             this.props.history.push(`/planningUnit/addPlanningUnit`);
         } else {
-            alert(i18n.t('static.common.online'));
+            alert(i18n.t('static.common.onlinealerttext'));
         }
     }
 
@@ -1057,7 +1057,7 @@ export default class PlanningUnitListComponent extends Component {
                     });
                 } else {
                     this.setState({
-                        errorMessage: response.data ? response.data.messageCode : 'static.actionFailed',
+                        errorMessage: response.data ? response.data.messageCode : 'static.message.updateFailed',
                         color: 'red',
                         loading: false
                     }, () => {
@@ -1469,7 +1469,7 @@ export default class PlanningUnitListComponent extends Component {
                                         <thead className="thead-light">
                                             <tr>
                                                 <th>{i18n.t('static.program.programMaster')}</th>
-                                                <th>{i18n.t('static.realm.module')}</th>
+                                                <th>{i18n.t('static.module')}</th>
                                                 <th>{i18n.t('static.common.status')}</th>
                                             </tr>
                                         </thead>

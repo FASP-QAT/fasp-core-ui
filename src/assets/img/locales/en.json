@@ -3754,5 +3754,7 @@
   "static.bulk.importError": "Failed to parse template file. Please ensure it matches the downloaded template format.",
   "static.program.viewProgramsUsingEntity": "View Programs using {{entityname}}",
   "static.program.programsUsingEntity": "Programs using {{entityname}}",
-  "static.program.noProgramsFound": "No programs are currently using this unit."
+  "static.program.noProgramsFound": "No programs are currently using this unit.",
+  "static.program.resetConfirm": "Are you sure you want to reset all changes?",
+  "static.common.cancelConfirm": "Are you sure you want to cancel? Unsaved changes will be lost."
 }
