@@ -137,6 +137,9 @@ const StockStatusMatrixReport = React.lazy(() => import('../../views/Report/Stoc
 const StockStatusReport = React.lazy(() => import('../../views/Report/StockStatus'));
 const GlobalConsumptionReport = React.lazy(() => import('../../views/Report/GlobalConsumption'));
 const ProgramOnboarding = React.lazy(() => import('../../views/Program/ProgramOnboarding'));
+const CreateTemplateProgram = React.lazy(() => import('../../views/Program/CreateTemplateProgram'));
+const TemplateList = React.lazy(() => import('../../views/Program/TemplateList'));
+const UseTemplateProgram = React.lazy(() => import('../../views/Program/UseTemplateProgram'));
 const ShipmentList = React.lazy(() => import('../../views/Shipment/ShipmentDetails'));
 const ForecastMetricsOverTime = React.lazy(() => import('../../views/Report/ForecastMetricsOverTime'));
 const ConsumptionForecastErrorSupplyPlan = React.lazy(() => import('../../views/Report/ConsumptionForecastErrorSupplyPlan'));
@@ -238,6 +241,11 @@ const routes = [
   { path: '/pipeline/pieplineProgramSetup/:pipelineId', name: 'static.dashboard.programimport', component: pipelineProgramSetup },
   { path: '/pipeline/pipelineProgramImport', name: 'static.dashboard.programimport', component: pipeline },
   { path: '/program/programOnboarding', name: 'static.dashboard.setupprogram', component: ProgramOnboarding },
+  { path: '/program/createTemplateProgram', name: 'static.templateProgram.createTemplateProgram', component: CreateTemplateProgram },
+  { path: '/program/listTemplate', exact: true, name: 'static.templateProgram.listTemplate', component: TemplateList },
+  { path: '/program/listTemplate/:color/:message', name: 'static.templateProgram.listTemplate', component: TemplateList },
+  { path: '/program/useTemplateProgram/:templateId', name: 'static.templateProgram.useTemplateProgram', component: UseTemplateProgram },
+  { path: '/program/useTemplateProgram', exact: true, name: 'static.templateProgram.useTemplateProgram', component: UseTemplateProgram },
   { path: '/inventory/addInventory/:programId/:versionId/:planningUnitId', name: 'static.inventoryDetailHead.inventoryDetail', component: AddInventory },
   { path: '/inventory/addInventory', name: 'static.inventoryDetailHead.inventoryDetail', component: AddInventory, exact: true },
   { path: '/productCategory/productCategoryTree', name: 'static.dashboard.productcategory', component: ProductCategoryTree },
@@ -1666,6 +1674,28 @@ class DefaultLayout extends Component {
                               icon: 'fa fa-plus',
                               attributes: {
                                 hidden: ((this.state.businessFunctions.includes('ROLE_BF_SET_UP_PROGRAM') && this.state.activeTab == 2) ? false : true),
+                                onClick: e => {
+                                  this.refreshPage();
+                                }
+                              }
+                            },
+                            {
+                              name: i18n.t('static.templateProgram.listTemplate'),
+                              url: '/program/listTemplate',
+                              icon: 'fa fa-list-alt',
+                              attributes: {
+                                hidden: (this.state.activeTab == 2 ? false : true),
+                                onClick: e => {
+                                  this.refreshPage();
+                                }
+                              }
+                            },
+                            {
+                              name: i18n.t('static.templateProgram.useTemplateProgram'),
+                              url: '/program/useTemplateProgram',
+                              icon: 'fa fa-clone',
+                              attributes: {
+                                hidden: (this.state.activeTab == 2 ? false : true),
                                 onClick: e => {
                                   this.refreshPage();
                                 }

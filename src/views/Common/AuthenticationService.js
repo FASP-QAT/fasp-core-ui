@@ -852,6 +852,13 @@ class AuthenticationService {
                             return true;
                         }
                         break;
+                    case "/program/createTemplateProgram":
+                    case "/program/listTemplate":
+                    case "/program/listTemplate/:color/:message":
+                    case "/program/useTemplateProgram":
+                    case "/program/useTemplateProgram/:templateId":
+                        return true;
+                        break;
                     case "/program/syncPage":
                     case "/program/commitRequest":
                         if (bfunction.includes("ROLE_BF_COMMIT_VERSION")) {
