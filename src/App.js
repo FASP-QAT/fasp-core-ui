@@ -7,6 +7,7 @@ import './App.scss';
 import i18n from './i18n';
 const loading = () => <div className="animated fadeIn pt-3 text-center"><div className="sk-spinner sk-spinner-pulse"></div></div>;
 const DefaultLayout = React.lazy(() => import('./containers/DefaultLayout/DefaultLayout.js'));
+const IndexPage = React.lazy(() => import('./views/Pages/IndexPage/IndexPage.js'));
 const Login = React.lazy(() => import('./views/Pages/Login/Login.js'));
 const UserAgreement = React.lazy(() => import('./views/User/UserAgreement'));
 // const Register = React.lazy(() => import('./views/Pages/Register'));
@@ -45,6 +46,8 @@ class App extends Component {
             <Route exact path="/updateExpiredPassword" name="Update expired password" render={props => <UpdateExpiredPassword {...props} />} />
             <Route exact path="/resetPassword/:emailId/:token" name="Reset password" render={props => <ResetPassword {...props} />} />
             <Route exact path="/userAgreement" render={props => <UserAgreement {...props} />} />
+            <Route path="/docs" name="Documentation" render={props => <IndexPage {...props} />} />
+            <Route exact path="/" name="Index Page" render={props => <IndexPage {...props} />} />
             <Route path="/" name={i18n.t('static.home')} render={props => <DefaultLayout {...props} />} />
           </Switch>
         </React.Suspense>
