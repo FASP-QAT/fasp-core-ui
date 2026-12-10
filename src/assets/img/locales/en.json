@@ -3799,11 +3799,11 @@
   "static.bulk.changes": "Details of Changes",
   "static.bulk.reviewChanges": "Review Changes",
   "static.bulk.reviewPrompt": "Please review the proposed changes below. Click OK to update or Cancel to return.",
-  "static.realm.noOfDaysForInactivityReminder": "Days of inactivity before reminder email",
+  "static.realm.noOfDaysForInactivityReminder": "Reminder Threshold (Days)",
   "static.realm.noOfDaysForInactivityReminderText": "Enter number of days of inactivity before sending reminder email",
-  "static.realm.noOfDaysToLockUser": "Days of inactivity to lock user out",
+  "static.realm.noOfDaysToLockUser": "Account Expiry Threshold (Days)",
   "static.realm.noOfDaysToLockUserText": "Enter number of days of inactivity before locking user out",
-  "static.realm.lockDaysMustBeGreaterThanReminder": "Lock-out days must be greater than reminder days",
+  "static.realm.lockDaysMustBeGreaterThanReminder": "Reminder Threshold (Days) must be smaller than Account Expiry Threshold (Days)",
   "static.user.notes": "Notes",
   "static.user.notesPlaceholder": "Enter internal comments (e.g., who approved or requested this account)",
   "static.user.activateAutoInactivatedUser": "Activate Account",
@@ -3851,5 +3851,7 @@
   "static.broadcast.bouncebackNotice": "Bouncebacks are not tracked in QAT. Please check the noreply@quantificationanalytics.org email inbox for bounceback emails where delivery failed and update users accordingly.",
   "static.broadcast.communityDesc": "Newsletters and general announcements (new features, routine QMT/QGC updates)",
   "static.program.resetConfirm": "Are you sure you want to reset all changes?",
-  "static.common.cancelConfirm": "Are you sure you want to cancel? Unsaved changes will be lost."
+  "static.common.cancelConfirm": "Are you sure you want to cancel? Unsaved changes will be lost.",
+  "static.realm.noOfDaysForInactivityReminderTooltip": "The number of inactive days before reminder emails begin and must be smaller than the Account Expiry Threshold. Reminders are sent at the following intervals before account expiry:\n\nEmail 1: Account Expiry Threshold − Reminder Threshold\nEmail 2: (Account Expiry Threshold − Reminder Threshold) / 2\nEmail 3: (Account Expiry Threshold − Reminder Threshold) / 4\nEmail 4: 1 day prior to Account Expiry Threshold",
+  "static.realm.noOfDaysToLockUserTooltip": "The number of consecutive days of inactivity before a user's account is automatically deactivated."
 }
