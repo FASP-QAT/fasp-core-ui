@@ -48,6 +48,7 @@ class App extends Component {
             <Route exact path="/resetPassword/:emailId/:token" name="Reset password" render={props => <ResetPassword {...props} />} />
             <Route exact path="/unsubscribe" name="Unsubscribe" render={props => <UnsubscribeComponent {...props} />} />
             <Route exact path="/userAgreement" render={props => <UserAgreement {...props} />} />
+            <Route exact path="/documentation" name="Documentation" render={props => <IndexPage {...props} />} />
             <Route path="/docs" name="Documentation" render={props => <IndexPage {...props} />} />
             <Route exact path="/" name="Index Page" render={props => <IndexPage {...props} />} />
             <Route path="/" name={i18n.t('static.home')} render={props => <DefaultLayout {...props} />} />
