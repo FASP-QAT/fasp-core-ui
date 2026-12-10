@@ -168,13 +168,15 @@ export default class ReactListComponent extends Component {
                                     type: 'numeric', mask: '#,##.00', decimal: '.'
                                 },
                                 {
-                                    title: i18n.t('static.realm.noOfDaysForInactivityReminder'),
+                                    title: i18n.t('static.realm.noOfDaysForInactivityReminder') + ' <i class="fa fa-info-circle icons" title="' + i18n.t('static.realm.noOfDaysForInactivityReminderTooltip') + '" aria-hidden="true" style="color: #002f6c; cursor: pointer;"></i>',
                                     type: 'numeric', mask: '#,##',
+                                    width: 200,
                                     tooltip: i18n.t('static.realm.noOfDaysForInactivityReminderTooltip')
                                 },
                                 {
-                                    title: i18n.t('static.realm.noOfDaysToLockUser'),
+                                    title: i18n.t('static.realm.noOfDaysToLockUser') + ' <i class="fa fa-info-circle icons" title="' + i18n.t('static.realm.noOfDaysToLockUserTooltip') + '" aria-hidden="true" style="color: #002f6c; cursor: pointer;"></i>',
                                     type: 'numeric', mask: '#,##',
+                                    width: 220,
                                     tooltip: i18n.t('static.realm.noOfDaysToLockUserTooltip')
                                 },
                                 {
