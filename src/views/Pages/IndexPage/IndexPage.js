@@ -45,6 +45,9 @@ function getEnvironmentFromHostname(hostname) {
 function getDocPath(location) {
   const pathname = (location && location.pathname) || '';
   if (pathname === '/documentation') {
+    return '/';
+  }
+  if (pathname === '/userManual') {
     return '/docs/user/acronyms';
   }
   if (!pathname.includes('..') && !pathname.includes('//')) {
