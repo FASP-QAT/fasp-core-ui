@@ -49,6 +49,7 @@ class App extends Component {
             <Route exact path="/unsubscribe" name="Unsubscribe" render={props => <UnsubscribeComponent {...props} />} />
             <Route exact path="/userAgreement" render={props => <UserAgreement {...props} />} />
             <Route exact path="/documentation" name="Documentation" render={props => <IndexPage {...props} />} />
+            <Route exact path="/userManual" name="User Manual" render={props => <IndexPage {...props} />} />
             <Route path="/:lang(fr|es|pt)/docs" name="Documentation" render={props => <IndexPage {...props} />} />
             <Route path="/docs" name="Documentation" render={props => <IndexPage {...props} />} />
             <Route exact path="/" name="Index Page" render={props => <IndexPage {...props} />} />
