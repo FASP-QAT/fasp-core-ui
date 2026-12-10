@@ -169,11 +169,13 @@ export default class ReactListComponent extends Component {
                                 },
                                 {
                                     title: i18n.t('static.realm.noOfDaysForInactivityReminder'),
-                                    type: 'numeric', mask: '#,##'
+                                    type: 'numeric', mask: '#,##',
+                                    tooltip: i18n.t('static.realm.noOfDaysForInactivityReminderTooltip')
                                 },
                                 {
                                     title: i18n.t('static.realm.noOfDaysToLockUser'),
-                                    type: 'numeric', mask: '#,##'
+                                    type: 'numeric', mask: '#,##',
+                                    tooltip: i18n.t('static.realm.noOfDaysToLockUserTooltip')
                                 },
                                 {
                                     title: i18n.t('static.common.lastModifiedBy'),
