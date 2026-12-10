@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 
 const DOCS_BASE_URL = 'https://fasp-qat.github.io/qat-documentation';
-const DEFAULT_DOC_PATH = '/docs/user/acronyms';
+const DEFAULT_DOC_PATH = '/';
 
 /**
  * Maps the current top-bar hostname to an environment key passed to the embedded documentation iframe.
@@ -26,6 +26,9 @@ function getEnvironmentFromHostname(hostname) {
  */
 function getDocPath(location) {
   const pathname = (location && location.pathname) || '';
+  if (pathname === '/documentation') {
+    return '/docs/user/acronyms';
+  }
   if (pathname.startsWith('/docs/') && !pathname.includes('..') && !pathname.includes('//')) {
     return pathname;
   }
