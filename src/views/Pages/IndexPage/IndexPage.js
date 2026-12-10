@@ -2,6 +2,24 @@ import React, { Component } from 'react';
 
 const DOCS_BASE_URL = 'https://fasp-qat.github.io/qat-documentation';
 const DEFAULT_DOC_PATH = '/';
+const LOCALE_DOCS_PREFIXES = ['/docs/', '/fr/docs/', '/es/docs/', '/pt/docs/'];
+
+/**
+ * Returns the environment- and language-specific documentation URL on the current origin.
+ * @param {string | null} lang
+ * @returns {string}
+ */
+export function getDocumentationUrl(lang) {
+  let docPath = '/docs/user/acronyms';
+  if (lang === 'fr') {
+    docPath = '/fr/docs/user/acronyms';
+  } else if (lang === 'sp') {
+    docPath = '/es/docs/user/acronyms';
+  } else if (lang === 'pt') {
+    docPath = '/pt/docs/user/acronyms';
+  }
+  return `${window.location.origin}/#${docPath}`;
+}
 
 /**
  * Maps the current top-bar hostname to an environment key passed to the embedded documentation iframe.
@@ -29,11 +47,13 @@ function getDocPath(location) {
   if (pathname === '/documentation') {
     return '/docs/user/acronyms';
   }
-  if (pathname.startsWith('/docs/') && !pathname.includes('..') && !pathname.includes('//')) {
-    return pathname;
-  }
-  if (pathname === '/docs') {
-    return '/docs/user/getting-started';
+  if (!pathname.includes('..') && !pathname.includes('//')) {
+    if (LOCALE_DOCS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+      return pathname;
+    }
+    if (pathname === '/docs') {
+      return '/docs/user/getting-started';
+    }
   }
   return DEFAULT_DOC_PATH;
 }

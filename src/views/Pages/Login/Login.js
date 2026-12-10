@@ -13,6 +13,7 @@ import LoginService from '../../../api/LoginService';
 import usaFlag from '../../../assets/img/usa-flag.png';
 import imageHelp from '../../../assets/img/help-icon-login.png';
 import i18n from '../../../i18n';
+import { getDocumentationUrl } from '../IndexPage/IndexPage.js';
 import axios from 'axios';
 import { getDatabase } from "../../../CommonComponent/IndexedDbFunctions";
 import { isSiteOnline } from '../../../CommonComponent/JavascriptCommonFunctions';
@@ -574,14 +575,7 @@ class Login extends Component {
                       <img src={imageHelp} className="HelpIcon" title={i18n.t('static.login.helpdesk')} style={{ width: '25px', height: '25px', marginRight: '5px' }} />
                       <span>{i18n.t('static.login.helpdesk')}</span>
                     </a>
-                    <a href={localStorage.getItem('lang') == 'pt' ?
-                        "https://fasp-qat.github.io/qat-documentation/pt/docs/user/acronyms" :
-                        localStorage.getItem('lang') == 'fr' ?
-                          "https://fasp-qat.github.io/qat-documentation/fr/docs/user/acronyms" :
-                          localStorage.getItem('lang') == 'sp' ?
-                            "https://fasp-qat.github.io/qat-documentation/es/docs/user/acronyms" :
-                            "https://fasp-qat.github.io/qat-documentation/docs/user/acronyms"
-                      } target="_blank" title={i18n.t('static.login.documentation')} style={{ color: '#002f6c', display: 'flex', alignItems: 'center' }}>
+                    <a href={getDocumentationUrl(localStorage.getItem('lang'))} target="_blank" rel="noopener noreferrer" title={i18n.t('static.login.documentation')} style={{ color: '#002f6c', display: 'flex', alignItems: 'center' }}>
                       <i className="fa fa-question-circle-o" style={{ fontSize: '25px', marginRight: '5px' }}></i>
                       <span>{i18n.t('static.login.documentation')}</span>
                     </a>
