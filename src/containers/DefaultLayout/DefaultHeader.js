@@ -10,6 +10,7 @@ import QAT from '../../assets/img/brand/QAT-minimize.png';
 import imageNotificationCount from '../../assets/img/icons-truck.png';
 import i18n from '../../i18n';
 import AuthenticationService from '../../views/Common/AuthenticationService';
+import { getDocumentationUrl } from '../../views/Pages/IndexPage/IndexPage';
 import DefaultHeaderDropdown from './DefaultHeaderDropdown';
 const propTypes = {
   children: PropTypes.node,
@@ -143,14 +144,7 @@ class DefaultHeader extends Component {
           }
           {checkOnline === 'Online' && <NavItem className="">
             <span className="nav-link">
-              <a href={localStorage.getItem('lang') == 'en' ?
-                "https://fasp-qat.github.io/qat-documentation/docs/user/acronyms" :
-                localStorage.getItem('lang') == 'fr' ?
-                  "https://fasp-qat.github.io/qat-documentation/fr/docs/user/acronyms" :
-                  localStorage.getItem('lang') == 'sp' ?
-                    "https://fasp-qat.github.io/qat-documentation/es/docs/user/acronyms" :
-                    "https://fasp-qat.github.io/qat-documentation/pt/docs/user/acronyms"
-              } target="_blank">
+              <a href={getDocumentationUrl(localStorage.getItem('lang'))} target="_blank" rel="noopener noreferrer">
                 <img src={imageUsermanual} className="HelpIcon" title={i18n.t('static.user.usermanual')} style={{ width: '30px', height: '30px' }} />
               </a>
             </span>
