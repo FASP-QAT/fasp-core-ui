@@ -714,7 +714,7 @@ export default class UpdateDataSourceComponent extends Component {
                                                     <FormFeedback className="red">{errors.supplyPlanScoreThresholdPerc}</FormFeedback>
                                                 </FormGroup>
                                                 <FormGroup>
-                                                    <Label for="noOfDaysForInactivityReminder">{i18n.t('static.realm.noOfDaysForInactivityReminder')}<span class="red Reqasterisk">*</span></Label>
+                                                    <Label for="noOfDaysForInactivityReminder">{i18n.t('static.realm.noOfDaysForInactivityReminder')}<span class="red Reqasterisk">*</span> <i className="fa fa-info-circle icons" title={i18n.t('static.realm.noOfDaysForInactivityReminderTooltip')} aria-hidden="true" style={{ color: '#002f6c', cursor: 'pointer' }}></i></Label>
                                                     <Input type="number"
                                                         min="1"
                                                         name="noOfDaysForInactivityReminder"
@@ -729,7 +729,7 @@ export default class UpdateDataSourceComponent extends Component {
                                                     <FormFeedback className="red">{errors.noOfDaysForInactivityReminder}</FormFeedback>
                                                 </FormGroup>
                                                 <FormGroup>
-                                                    <Label for="noOfDaysToLockUser">{i18n.t('static.realm.noOfDaysToLockUser')}<span class="red Reqasterisk">*</span></Label>
+                                                    <Label for="noOfDaysToLockUser">{i18n.t('static.realm.noOfDaysToLockUser')}<span class="red Reqasterisk">*</span> <i className="fa fa-info-circle icons" title={i18n.t('static.realm.noOfDaysToLockUserTooltip')} aria-hidden="true" style={{ color: '#002f6c', cursor: 'pointer' }}></i></Label>
                                                     <Input type="number"
                                                         min="1"
                                                         name="noOfDaysToLockUser"
