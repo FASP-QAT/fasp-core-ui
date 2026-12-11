@@ -10,13 +10,13 @@ const LOCALE_DOCS_PREFIXES = ['/docs/', '/fr/docs/', '/es/docs/', '/pt/docs/'];
  * @returns {string}
  */
 export function getDocumentationUrl(lang) {
-  let docPath = '/docs/user/acronyms';
+  let docPath = '/docs/user/welcome';
   if (lang === 'fr') {
-    docPath = '/fr/docs/user/acronyms';
+    docPath = '/fr/docs/user/welcome';
   } else if (lang === 'sp') {
-    docPath = '/es/docs/user/acronyms';
+    docPath = '/es/docs/user/welcome';
   } else if (lang === 'pt') {
-    docPath = '/pt/docs/user/acronyms';
+    docPath = '/pt/docs/user/welcome';
   }
   return `${window.location.origin}/#${docPath}`;
 }
@@ -48,7 +48,7 @@ function getDocPath(location) {
     return '/';
   }
   if (pathname === '/userManual') {
-    return '/docs/user/acronyms';
+    return '/docs/user/welcome';
   }
   if (!pathname.includes('..') && !pathname.includes('//')) {
     if (LOCALE_DOCS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
