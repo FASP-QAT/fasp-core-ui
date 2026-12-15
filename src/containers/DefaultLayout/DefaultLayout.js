@@ -200,6 +200,7 @@ const PlanningUnitSetting = React.lazy(() => import('../../views/PlanningUnitSet
 const ImportIntoQATSupplyPlan = React.lazy(() => import('../../views/Consumption/ImportIntoQATSupplyPlan'));
 const ForecastOutput = React.lazy(() => import('../../views/ForecastingReports/ForecastOutput'));
 const ForecastSummary = React.lazy(() => import('../../views/ForecastingReports/ForecastSummary'));
+const BroadcastMessageComponent = React.lazy(() => import('../../views/Broadcast/BroadcastMessageComponent'));
 /**
  * Array of all the routes
  */
@@ -333,6 +334,7 @@ const routes = [
   { path: '/user/listUser', exact: true, name: 'static.breadcrum.list', entityname: 'static.userHead.user', component: ListUser },
   { path: '/user/addUser', exact: true, name: 'static.breadcrum.add', entityname: 'static.userHead.user', component: AddUser },
   { path: '/user/editUser/:userId', exact: true, name: 'static.breadcrum.edit', entityname: 'static.userHead.user', component: EditUser },
+  { path: '/broadcast/broadcastMessage', exact: true, name: 'static.broadcast.broadcastMessage', component: BroadcastMessageComponent },
   { path: '/accessDenied', exact: true, component: AccessDenied },
   { path: '/program/downloadProgram', name: 'static.loadDeleteProgram.loadDeleteProgram', component: ProgramTree },
   { path: '/program/syncPage', name: "static.dashboard.commitVersion", component: syncPage },
@@ -1155,13 +1157,24 @@ class DefaultLayout extends Component {
                           name: i18n.t('static.dashboard.realmlevelmaster'),
                           icon: 'fa fa-list',
                           attributes: {
-                            hidden: ((((this.state.businessFunctions.includes('ROLE_BF_LIST_REALM_COUNTRY')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_DATA_SOURCE')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_DATA_SOURCE_TYPE'))
+                            hidden: ((((this.state.businessFunctions.includes('ROLE_BF_BROADCAST_MESSAGE')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_REALM_COUNTRY')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_DATA_SOURCE')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_DATA_SOURCE_TYPE'))
                               || (this.state.businessFunctions.includes('ROLE_BF_LIST_FUNDING_SOURCE')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_SUPPLIER')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_ORGANIZATION')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_ORGANIZATION_TYPE'))
                               || (this.state.businessFunctions.includes('ROLE_BF_LIST_PROCUREMENT_AGENT')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_FORECASTING_UNIT')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_PLANNING_UNIT'))
                               || (this.state.businessFunctions.includes('ROLE_BF_LIST_PRODUCT_CATEGORY')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_PLANNING_UNIT_CAPACITY')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_PROCUREMENT_UNIT'))
                               || (this.state.businessFunctions.includes('ROLE_BF_LIST_TRACER_CATEGORY')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_EQUIVALENCY_UNIT_MAPPING')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_HEALTH_AREA')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_FORECAST_METHOD')) || (this.state.businessFunctions.includes('ROLE_BF_LIST_INTEGRATION')))) ? false : true)
                           },
                           children: [
+                            {
+                              name: i18n.t('static.broadcast.broadcastMessage', 'Broadcast Message'),
+                              url: '/broadcast/broadcastMessage',
+                              icon: 'fa fa-bullhorn',
+                              attributes: {
+                                hidden: (this.state.businessFunctions.includes('ROLE_BF_BROADCAST_MESSAGE') ? false : true),
+                                onClick: e => {
+                                  this.refreshPage('/broadcast/broadcastMessage');
+                                }
+                              }
+                            },
                             {
                               name: i18n.t('static.dashboard.realmcountry'),
                               url: '/realmCountry/listRealmCountry',

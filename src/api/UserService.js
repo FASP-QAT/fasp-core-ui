@@ -82,5 +82,14 @@ class UserService {
         return axios.get(`${API_URL}/api/user/accessControls`, {}
         );
     }
+    getNotificationPreferences() {
+        return axios.get(`${API_URL}/api/user/notificationPreference`, {});
+    }
+    getNotificationPreferencesByUserId(userId) {
+        return axios.get(`${API_URL}/api/user/notificationPreference/${userId}`, {});
+    }
+    updateNotificationPreferences(preferences) {
+        return axios.post(`${API_URL}/api/user/notificationPreference`, preferences, {});
+    }
 }
 export default new UserService()
