@@ -13,6 +13,7 @@ import LoginService from '../../../api/LoginService';
 import usaFlag from '../../../assets/img/usa-flag.png';
 import imageHelp from '../../../assets/img/help-icon-login.png';
 import i18n from '../../../i18n';
+import { getDocumentationUrl } from '../IndexPage/IndexPage.js';
 import axios from 'axios';
 import { getDatabase } from "../../../CommonComponent/IndexedDbFunctions";
 import { isSiteOnline } from '../../../CommonComponent/JavascriptCommonFunctions';
@@ -327,10 +328,10 @@ class Login extends Component {
                 </div>
               </Col>
               <Col md="12">
-                <div className="upper-logo logo-MarginTop">
+                {/* <div className="upper-logo logo-MarginTop">
                   <img src={image1} className="img-fluid " />
-                </div>
-                {/* <Row className='pb-lg-5'>
+                </div> */}
+                <Row className='pb-lg-5'>
                   <Col md="4">
                     <div className="upper-logo logo-MarginTop">
                       <img src={image1} className="img-fluid " />
@@ -338,17 +339,17 @@ class Login extends Component {
                   </Col>
                   <Col md="5" lg="5">
                     <div style={{ marginBottom: '20px', marginTop: '40px', fontSize:'14px',fontWeight:'500' }}>
-                      {this.state.lang === 'pt' ?
-                        <p style={{color:'#BA0C2F'}}>Preencha a pesquisa de usuários do QAT! <br/> <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=piQffDl9LEWCNwcm47Gac8kch5CzXWFEnVkMnIrtQdBUQ0FXWlk4UVhZTFZOR0NXR09PM1YwTTU2RyQlQCN0PWcu&route=shorturl" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color:'blue' }}>Preencher | Quantification Analytics Tool (QAT) User Survey</a></p>:
+                      {this.state.lang === 'en' ?
+                        <p style={{color:'#BA0C2F'}}>QAT will be experiencing approximately 3 hours of downtime for routine maintenance services on Saturday, December 26, 2026 from 08:30 pm to 11:30 pm PST // Saturday, December 26 at 11:30 pm to Sunday, December 27 at 02:30 am EST // Sunday, December 27 from 04:30 am to 07:30 am GMT.</p>:
                         this.state.lang === 'sp' ?
-                        <p style={{color:'#BA0C2F'}}>¡Complete la encuesta de usuarios de QAT! <br/> <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=piQffDl9LEWCNwcm47Gac8kch5CzXWFEnVkMnIrtQdBUQ0FXWlk4UVhZTFZOR0NXR09PM1YwTTU2RyQlQCN0PWcu&route=shorturl" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color:'blue' }}>Llenar | Quantification Analytics Tool (QAT) User Survey</a></p>:
+                        <p style={{color:'#BA0C2F'}}>QAT experimentará una interrupción del servicio de aproximadamente 3 horas debido a tareas de mantenimiento rutinarias el sábado 26 de diciembre de 2026 de 08:30 pm a 11:30 pm PST // del sábado 26 de diciembre a las 11:30 pm al domingo 27 de diciembre a las 02:30 am EST // el domingo 27 de diciembre de 04:30 am a 07:30 am GMT.</p>:
                         this.state.lang === 'fr' ?
-                        <p style={{color:'#BA0C2F'}}>Veuillez compléter le sondage utilisateur QAT ! <br/> <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=piQffDl9LEWCNwcm47Gac8kch5CzXWFEnVkMnIrtQdBUQ0FXWlk4UVhZTFZOR0NXR09PM1YwTTU2RyQlQCN0PWcu&route=shorturl" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color:'blue' }}>Remplir | Quantification Analytics Tool (QAT) User Survey</a></p>:
-                        <p style={{color:'#BA0C2F'}}>Please complete the QAT User Survey! <br/> <a href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=piQffDl9LEWCNwcm47Gac8kch5CzXWFEnVkMnIrtQdBUQ0FXWlk4UVhZTFZOR0NXR09PM1YwTTU2RyQlQCN0PWcu&route=shorturl" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', color:'blue' }}>Fill | Quantification Analytics Tool (QAT) User Survey</a></p>
+                        <p style={{color:'#BA0C2F'}}>Le système QAT subira une interruption de service d'environ 3 heures pour des opérations de maintenance de routine le samedi 26 décembre 2026 de 20h30 à 23h30 HNP (PST) // du samedi 26 décembre à 23h30 au dimanche 27 décembre à 02h30 HNE (EST) // le dimanche 27 décembre de 04h30 à 07h30 GMT.</p>:
+                        <p style={{color:'#BA0C2F'}}>O QAT terá aproximadamente 3 horas de inatividade para serviços de manutenção de rotina no sábado, 26 de dezembro de 2026, das 20h30 às 23h30 PST // de sábado, 26 de dezembro, às 23h30, a domingo, 27 de dezembro, às 02h30 EST // domingo, 27 de dezembro, das 04h30 às 07h30 GMT.</p>
                       }
                     </div>
                   </Col>
-                </Row> */}
+                </Row>
               </Col>
               <Col lg="5" md="7" xl="4">
                 <CardGroup>
@@ -574,14 +575,7 @@ class Login extends Component {
                       <img src={imageHelp} className="HelpIcon" title={i18n.t('static.login.helpdesk')} style={{ width: '25px', height: '25px', marginRight: '5px' }} />
                       <span>{i18n.t('static.login.helpdesk')}</span>
                     </a>
-                    <a href={localStorage.getItem('lang') == 'pt' ?
-                        "https://fasp-qat.github.io/qat-documentation/pt/docs/user/acronyms" :
-                        localStorage.getItem('lang') == 'fr' ?
-                          "https://fasp-qat.github.io/qat-documentation/fr/docs/user/acronyms" :
-                          localStorage.getItem('lang') == 'sp' ?
-                            "https://fasp-qat.github.io/qat-documentation/es/docs/user/acronyms" :
-                            "https://fasp-qat.github.io/qat-documentation/docs/user/acronyms"
-                      } target="_blank" title={i18n.t('static.login.documentation')} style={{ color: '#002f6c', display: 'flex', alignItems: 'center' }}>
+                    <a href={getDocumentationUrl(localStorage.getItem('lang'))} target="_blank" rel="noopener noreferrer" title={i18n.t('static.login.documentation')} style={{ color: '#002f6c', display: 'flex', alignItems: 'center' }}>
                       <i className="fa fa-question-circle-o" style={{ fontSize: '25px', marginRight: '5px' }}></i>
                       <span>{i18n.t('static.login.documentation')}</span>
                     </a>
