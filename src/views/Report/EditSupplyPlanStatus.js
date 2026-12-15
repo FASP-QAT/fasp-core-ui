@@ -2652,15 +2652,16 @@ class EditSupplyPlanStatus extends Component {
      */
     getPlanningUnit = () => {
         let programId = this.props.match.params.programId;
-        ProgramService.getActiveProgramPlaningUnitListByProgramId(programId).then(response => {
+        ProgramService.getAllProgramPlanningUnitList([programId]).then(response => {
+            var activePlanningUnits = (response.data).filter(c => c.active);
             this.setState({
-                planningUnits: (response.data).sort(function (a, b) {
+                planningUnits: activePlanningUnits.sort(function (a, b) {
                     a = getLabelText(a.planningUnit.label, this.state.lang).toLowerCase();
                     b = getLabelText(b.planningUnit.label, this.state.lang).toLowerCase();
                     return a < b ? -1 : a > b ? 1 : 0;
                 }.bind(this)),
                 planningUnitListAll: (response.data),
-                planningUnitDropdownList: response.data.map((item, i) => ({ id: item.planningUnit.id, name: getLabelText(item.planningUnit.label, this.state.lang) })),
+                planningUnitDropdownList: activePlanningUnits.map((item, i) => ({ id: item.planningUnit.id, name: getLabelText(item.planningUnit.label, this.state.lang) })),
                 message: ''
             })
         })

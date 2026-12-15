@@ -17,7 +17,7 @@ import "../../../node_modules/jspreadsheet/dist/jspreadsheet.css";
 import "../../../node_modules/jsuites/dist/jsuites.css";
 import { jExcelLoadedFunction } from '../../CommonComponent/JExcelCommonFunctions.js';
 import getLabelText from '../../CommonComponent/getLabelText';
-import { API_URL, JEXCEL_DATE_FORMAT_SM, JEXCEL_PAGINATION_OPTION, JEXCEL_PRO_KEY } from '../../Constants.js';
+import { API_URL, DATE_FORMAT_CAP_FOUR_DIGITS, JEXCEL_DATE_FORMAT_SM, JEXCEL_PAGINATION_OPTION, JEXCEL_PRO_KEY } from '../../Constants.js';
 import RealmService from "../../api/RealmService";
 import UserService from "../../api/UserService";
 import i18n from '../../i18n';
@@ -517,6 +517,12 @@ class ListUserComponent extends Component {
             data[8] = userList[j].lastModifiedBy.username;
             data[9] = (userList[j].lastModifiedDate ? moment(userList[j].lastModifiedDate).format("YYYY-MM-DD") : null)
             data[10] = userList[j].active;
+            data[11] = userList[j].notes || '';
+            data[12] = (!userList[j].active && userList[j].autoInactivated)
+                ? (userList[j].lastModifiedDate && moment(userList[j].lastModifiedDate).isValid()
+                    ? `${i18n.t('static.program.yes')} (${moment(userList[j].lastModifiedDate).format(DATE_FORMAT_CAP_FOUR_DIGITS)})`
+                    : i18n.t('static.program.yes'))
+                : i18n.t('static.program.no');
             userArray[count] = data;
             count++;
         }
@@ -579,6 +585,16 @@ class ListUserComponent extends Component {
                         { id: true, name: i18n.t('static.common.active') },
                         { id: false, name: i18n.t('static.dataentry.inactive') }
                     ]
+                },
+                {
+                    title: i18n.t('static.user.notes'),
+                    type: 'text',
+                    width: 150,
+                },
+                {
+                    title: i18n.t('static.user.autoInactivatedStatus'),
+                    type: 'text',
+                    width: 150,
                 },
             ],
             onload: this.loaded,
