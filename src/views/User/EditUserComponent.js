@@ -131,9 +131,9 @@ class EditUserComponent extends Component {
       selHealthArea: [],
       selProcurementAgent: [],
       selFundingSource: [],
-      initialAutoInactivated: false,
       notificationPreferences: [],
-      loadingNotificationPreferences: true
+      loadingNotificationPreferences: true,
+      initialAutoInactivated: false,
     };
     this.cancelClicked = this.cancelClicked.bind(this);
     this.dataChange = this.dataChange.bind(this);
