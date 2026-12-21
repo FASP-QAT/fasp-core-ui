@@ -56,7 +56,7 @@ class Login extends Component {
       staticLabel: AuthenticationService.getIconAndStaticLabel("label"),
       languageList: [],
       updatedSyncDate: '',
-      lang: localStorage.getItem('lastLoggedInUsersLanguage'),
+      lang: AuthenticationService.getDefaultUserLanguage(),
       loginOnline: true,
       popupShown: 0,
       disableLoginButton: false,
@@ -148,7 +148,7 @@ class Login extends Component {
   changeLanguage(lang, icon, staticLabel) {
     localStorage.setItem('lastLoggedInUsersLanguage', lang);
     localStorage.setItem('lastLoggedInUsersLanguageChanged', true);
-    this.setState({ icon, staticLabel })
+    this.setState({ lang, icon, staticLabel })
     i18n.changeLanguage(lang)
     window.location.reload();
   }
@@ -300,6 +300,12 @@ class Login extends Component {
    * @returns {JSX.Element} - Login form.
    */
   render() {
+    const maintenanceNotice = {
+      en: "QAT will be experiencing approximately 3 hours of downtime for routine maintenance services on Saturday, December 26, 2026 from 08:30 pm to 11:30 pm PST // Saturday, December 26 at 11:30 pm to Sunday, December 27 at 02:30 am EST // Sunday, December 27 from 04:30 am to 07:30 am GMT.",
+      sp: "QAT experimentará una interrupción del servicio de aproximadamente 3 horas debido a tareas de mantenimiento rutinarias el sábado 26 de diciembre de 2026 de 08:30 pm a 11:30 pm PST // del sábado 26 de diciembre a las 11:30 pm al domingo 27 de diciembre a las 02:30 am EST // el domingo 27 de diciembre de 04:30 am a 07:30 am GMT.",
+      fr: "Le système QAT subira une interruption de service d'environ 3 heures pour des opérations de maintenance de routine le samedi 26 décembre 2026 de 20h30 à 23h30 HNP (PST) // du samedi 26 décembre à 23h30 au dimanche 27 décembre à 02h30 HNE (EST) // le dimanche 27 décembre de 04h30 à 07h30 GMT.",
+      pr: "O QAT terá aproximadamente 3 horas de inatividade para serviços de manutenção de rotina no sábado, 26 de dezembro de 2026, das 20h30 às 23h30 PST // de sábado, 26 de dezembro, às 23h30, a domingo, 27 de dezembro, às 02h30 EST // domingo, 27 de dezembro, das 04h30 às 07h30 GMT."
+    };
     return (
       <div className="main-content flex-row align-items-center bg-height">
         {/* <div className="Login-component" style={{ backgroundImage: "url(" + InnerBgImg + ")" }}> */}
@@ -338,14 +344,9 @@ class Login extends Component {
                   </Col>
                   <Col md="5" lg="5">
                     <div style={{ marginBottom: '20px', marginTop: '40px', fontSize:'14px',fontWeight:'500' }}>
-                      {this.state.lang === 'en' ?
-                        <p style={{color:'#BA0C2F'}}>QAT will be experiencing approximately 3 hours of downtime for routine maintenance services on Saturday, December 26, 2026 from 08:30 pm to 11:30 pm PST // Saturday, December 26 at 11:30 pm to Sunday, December 27 at 02:30 am EST // Sunday, December 27 from 04:30 am to 07:30 am GMT.</p>:
-                        this.state.lang === 'sp' ?
-                        <p style={{color:'#BA0C2F'}}>QAT experimentará una interrupción del servicio de aproximadamente 3 horas debido a tareas de mantenimiento rutinarias el sábado 26 de diciembre de 2026 de 08:30 pm a 11:30 pm PST // del sábado 26 de diciembre a las 11:30 pm al domingo 27 de diciembre a las 02:30 am EST // el domingo 27 de diciembre de 04:30 am a 07:30 am GMT.</p>:
-                        this.state.lang === 'fr' ?
-                        <p style={{color:'#BA0C2F'}}>Le système QAT subira une interruption de service d'environ 3 heures pour des opérations de maintenance de routine le samedi 26 décembre 2026 de 20h30 à 23h30 HNP (PST) // du samedi 26 décembre à 23h30 au dimanche 27 décembre à 02h30 HNE (EST) // le dimanche 27 décembre de 04h30 à 07h30 GMT.</p>:
-                        <p style={{color:'#BA0C2F'}}>O QAT terá aproximadamente 3 horas de inatividade para serviços de manutenção de rotina no sábado, 26 de dezembro de 2026, das 20h30 às 23h30 PST // de sábado, 26 de dezembro, às 23h30, a domingo, 27 de dezembro, às 02h30 EST // domingo, 27 de dezembro, das 04h30 às 07h30 GMT.</p>
-                      }
+                      <p style={{color:'#BA0C2F'}}>
+                        {maintenanceNotice[this.state.lang] || maintenanceNotice.en}
+                      </p>
                     </div>
                   </Col>
                 </Row>
