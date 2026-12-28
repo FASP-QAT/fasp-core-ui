@@ -16,18 +16,19 @@ import {
   loadedForNonEditableTables,
   onOpenFilter
 } from "../../CommonComponent/JExcelCommonFunctions.js";
-import { hideFirstComponent } from "../../CommonComponent/JavascriptCommonFunctions";
+import { hideFirstComponent, hideSecondComponent } from "../../CommonComponent/JavascriptCommonFunctions";
 import getLabelText from "../../CommonComponent/getLabelText";
 import {
+  API_URL,
   JEXCEL_DATE_FORMAT_SM,
   JEXCEL_PAGINATION_OPTION,
   JEXCEL_PRO_KEY
 } from "../../Constants";
 import DropdownService from "../../api/DropdownService";
+import ProgramService from "../../api/ProgramService";
 import i18n from "../../i18n";
 import AuthenticationService from "../Common/AuthenticationService.js";
 import AuthenticationServiceComponent from "../Common/AuthenticationServiceComponent";
-import dummyTemplates from './templateProgramsDummy';
 
 const entityname = i18n.t("static.templateProgram.templateMaster");
 
@@ -196,16 +197,83 @@ export default class TemplateList extends Component {
 
   componentDidMount() {
     hideFirstComponent();
-    const initialTemplates = Array.isArray(dummyTemplates) ? dummyTemplates : [];
-    this.setState(
-      {
-        templateList: initialTemplates,
-        selTemplate: initialTemplates
-      },
-      () => {
-        this.filterData();
-      }
-    );
+    ProgramService.getTemplateProgramList()
+      .then((response) => {
+        if (response.status == 200) {
+          this.setState(
+            {
+              templateList: response.data || [],
+              selTemplate: response.data || []
+            },
+            () => {
+              this.filterData();
+            }
+          );
+        } else {
+          this.setState(
+            {
+              message: response.data.messageCode,
+              loading: false
+            },
+            () => {
+              hideSecondComponent();
+            }
+          );
+        }
+      })
+      .catch((error) => {
+        if (error.message === "Network Error") {
+          this.setState({
+            message: API_URL.includes("uat")
+              ? i18n.t("static.common.uatNetworkErrorMessage")
+              : API_URL.includes("demo")
+                ? i18n.t("static.common.demoNetworkErrorMessage")
+                : i18n.t("static.common.prodNetworkErrorMessage"),
+            loading: false
+          });
+        } else {
+          switch (error.response ? error.response.status : "") {
+            case 401:
+              this.props.history.push(`/login/static.message.sessionExpired`);
+              break;
+            case 409:
+              this.setState({
+                message: i18n.t("static.common.accessDenied"),
+                loading: false,
+                color: "#BA0C2F"
+              });
+              break;
+            case 403:
+              this.props.history.push(`/accessDenied`);
+              break;
+            case 500:
+            case 404:
+            case 406:
+            case 412:
+              this.setState(
+                {
+                  message: error.response.data.messageCode,
+                  loading: false
+                },
+                () => {
+                  hideSecondComponent();
+                }
+              );
+              break;
+            default:
+              this.setState(
+                {
+                  message: "static.unkownError",
+                  loading: false
+                },
+                () => {
+                  hideSecondComponent();
+                }
+              );
+              break;
+          }
+        }
+      });
 
     let realmId = AuthenticationService.getRealmId();
     DropdownService.getRealmCountryDropdownList(realmId)

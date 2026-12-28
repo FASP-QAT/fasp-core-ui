@@ -13,6 +13,18 @@ class ProgramService {
         return axios.get(`${API_URL}/api/program`, {
         });
     }
+    getTemplateProgramList() {
+        return axios.get(`${API_URL}/api/templateProgram`, {
+        });
+    }
+    loadTemplateProgramList() {
+        return axios.get(`${API_URL}/api/loadTemplateProgram`, {
+        });
+    }
+    getProgramTemplateData(programId) {
+        return axios.get(`${API_URL}/api/programTemplateData/programId/${programId}`, {
+        });
+    }
     getDataSetList() {
         return axios.get(`${API_URL}/api/dataset`, {
         });

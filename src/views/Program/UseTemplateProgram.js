@@ -23,10 +23,10 @@ import getLabelText from '../../CommonComponent/getLabelText';
 import { JEXCEL_PRO_KEY } from '../../Constants';
 import BudgetService from '../../api/BudgetService';
 import DropdownService from '../../api/DropdownService';
+import ProgramService from '../../api/ProgramService';
 import i18n from '../../i18n';
 import AuthenticationService from '../Common/AuthenticationService.js';
 import AuthenticationServiceComponent from '../Common/AuthenticationServiceComponent';
-import dummyTemplates from './templateProgramsDummy';
 
 /**
  * Safely extracts localized label text without throwing on missing label objects.
@@ -55,7 +55,7 @@ export default class UseTemplateProgram extends Component {
             messageColor: 'red',
             errors: {},
 
-            templateList: Array.isArray(dummyTemplates) ? dummyTemplates.filter(t => t.active) : [],
+            templateList: [],
             selectedTemplateId: this.props.match && this.props.match.params.templateId ? this.props.match.params.templateId : '',
             existingPrograms: [],
             countryList: [],
@@ -103,6 +103,7 @@ export default class UseTemplateProgram extends Component {
         const safeCall = (promise) => promise.catch(() => ({ status: 0, data: [] }));
 
         Promise.all([
+            safeCall(ProgramService.getTemplateProgramList()),
             safeCall(DropdownService.getRealmCountryDropdownList(realmId)),
             safeCall(DropdownService.getHealthAreaDropdownList(realmId)),
             safeCall(DropdownService.getOrganisationDropdownList(realmId)),
@@ -112,6 +113,7 @@ export default class UseTemplateProgram extends Component {
             safeCall(DropdownService.getProcurementAgentDropdownList()),
             safeCall(DropdownService.getAllProgramListByRealmId(realmId))
         ]).then(([
+            templatesRes,
             countriesRes,
             healthAreasRes,
             orgsRes,
@@ -121,44 +123,18 @@ export default class UseTemplateProgram extends Component {
             paRes,
             existingProgramsRes
         ]) => {
-            const countryList = this.mergeWithDummy(
-                countriesRes.status == 200 ? (countriesRes.data || []) : [],
-                dummyTemplates.map(t => t.realmCountry),
-                'id'
-            );
-            const healthAreaList = this.mergeWithDummy(
-                healthAreasRes.status == 200 ? (healthAreasRes.data || []) : [],
-                dummyTemplates.map(t => t.healthAreas),
-                'id'
-            );
-            const organisationList = this.mergeWithDummy(
-                orgsRes.status == 200 ? (orgsRes.data || []) : [],
-                dummyTemplates.map(t => t.organisation),
-                'id'
-            );
-            const allPlanningUnits = this.mergeWithDummy(
-                pusRes.status == 200 ? (pusRes.data || []) : [],
-                dummyTemplates.flatMap(t => t.planningUnits || []),
-                'id'
-            );
-            const fundingSourceList = this.mergeWithDummy(
-                fsRes.status == 200 ? (fsRes.data || []) : [],
-                dummyTemplates.flatMap(t => (t.planningUnits || []).map(p => p.fundingSource)),
-                'id'
-            );
-            const budgetList = this.mergeWithDummy(
-                budgetsRes.status == 200 ? (budgetsRes.data || []) : [],
-                dummyTemplates.flatMap(t => (t.planningUnits || []).map(p => ({ budgetId: p.budget.id, id: p.budget.id, label: p.budget.label }))),
-                'budgetId'
-            );
-            const procurementAgentList = this.mergeWithDummy(
-                paRes.status == 200 ? (paRes.data || []) : [],
-                dummyTemplates.flatMap(t => t.procurementAgents || []),
-                'id'
-            );
+            const templateList = templatesRes.status == 200 ? (templatesRes.data || []).filter(t => t.active) : [];
+            const countryList = countriesRes.status == 200 ? (countriesRes.data || []) : [];
+            const healthAreaList = healthAreasRes.status == 200 ? (healthAreasRes.data || []) : [];
+            const organisationList = orgsRes.status == 200 ? (orgsRes.data || []) : [];
+            const allPlanningUnits = pusRes.status == 200 ? (pusRes.data || []) : [];
+            const fundingSourceList = fsRes.status == 200 ? (fsRes.data || []) : [];
+            const budgetList = budgetsRes.status == 200 ? (budgetsRes.data || []) : [];
+            const procurementAgentList = paRes.status == 200 ? (paRes.data || []) : [];
             const existingPrograms = existingProgramsRes.status == 200 ? (existingProgramsRes.data || []) : [];
 
             this.setState({
+                templateList,
                 countryList,
                 healthAreaList,
                 organisationList,
@@ -176,20 +152,6 @@ export default class UseTemplateProgram extends Component {
         });
     }
 
-    mergeWithDummy(apiList, dummyItems, idKey) {
-        const result = [...(apiList || [])];
-        const existingIds = new Set(result.map(item => String(item[idKey] !== undefined ? item[idKey] : item.id)));
-        (dummyItems || []).forEach(item => {
-            if (!item) return;
-            const itemId = item[idKey] !== undefined ? item[idKey] : item.id;
-            if (itemId !== undefined && !existingIds.has(String(itemId))) {
-                existingIds.add(String(itemId));
-                result.push(item);
-            }
-        });
-        return result;
-    }
-
     handleTemplateChange(e) {
         const templateId = e.target.value;
         this.setState({ selectedTemplateId: templateId, message: '', errors: {} }, () => {
@@ -205,69 +167,115 @@ export default class UseTemplateProgram extends Component {
 
         const { lang, countryList, healthAreaList, organisationList } = this.state;
 
-        const srcCountryId = tpl.realmCountry ? tpl.realmCountry.id : '';
-        const countryObj = countryList.find(c => String(c.id) === String(srcCountryId)) || tpl.realmCountry;
-        const sourceCountry = {
-            id: srcCountryId,
-            label: safeLabel(countryObj && countryObj.label, lang),
-            code: countryObj && countryObj.code ? countryObj.code : ''
-        };
+        this.setState({ loading: true, message: '' });
+        ProgramService.getProgramTemplateData(templateId)
+            .then((response) => {
+                const programData = response.status == 200 ? (response.data || {}) : {};
 
-        const srcHaList = Array.isArray(tpl.healthAreas) ? tpl.healthAreas : (tpl.healthAreas ? [tpl.healthAreas] : []);
-        const defaultTargetHealthAreas = srcHaList.map(ha => {
-            const haObj = healthAreaList.find(h => String(h.id) === String(ha.id)) || ha;
-            return {
-                value: ha.id,
-                label: safeLabel(haObj && haObj.label, lang),
-                code: haObj && haObj.code ? haObj.code : ''
-            };
-        });
-        const sourceHealthAreaLabel = defaultTargetHealthAreas.map(h => h.label).join(', ');
+                const srcCountryId = tpl.realmCountry ? tpl.realmCountry.id : (programData.realmCountry ? programData.realmCountry.realmCountryId : '');
+                const countryObj = countryList.find(c => String(c.id) === String(srcCountryId)) || tpl.realmCountry;
+                const sourceCountry = {
+                    id: srcCountryId,
+                    label: safeLabel(countryObj && countryObj.label, lang),
+                    code: countryObj && countryObj.code ? countryObj.code : ''
+                };
 
-        const srcOrgId = tpl.organisation ? tpl.organisation.id : '';
-        const orgObj = organisationList.find(o => String(o.id) === String(srcOrgId)) || tpl.organisation;
-        const sourceOrganisation = {
-            id: srcOrgId,
-            label: safeLabel(orgObj && orgObj.label, lang),
-            code: orgObj && orgObj.code ? orgObj.code : ''
-        };
+                const rawHaList = Array.isArray(programData.healthAreaList) && programData.healthAreaList.length > 0
+                    ? programData.healthAreaList
+                    : (Array.isArray(tpl.healthAreas) ? tpl.healthAreas : (tpl.healthAreas ? [tpl.healthAreas] : []));
+                const defaultTargetHealthAreas = rawHaList.map(ha => {
+                    const haObj = healthAreaList.find(h => String(h.id) === String(ha.id)) || ha;
+                    return {
+                        value: ha.id,
+                        label: safeLabel(haObj && haObj.label, lang),
+                        code: haObj && haObj.code ? haObj.code : ''
+                    };
+                });
+                const sourceHealthAreaLabel = defaultTargetHealthAreas.map(h => h.label).join(', ');
 
-        const defaultTargetOrgs = srcOrgId
-            ? [{ value: srcOrgId, label: sourceOrganisation.label, code: sourceOrganisation.code }]
-            : [];
+                const tplOrg = programData.organisation || tpl.organisation;
+                const srcOrgId = tplOrg ? tplOrg.id : '';
+                const orgObj = organisationList.find(o => String(o.id) === String(srcOrgId)) || tplOrg;
+                const sourceOrganisation = {
+                    id: srcOrgId,
+                    label: safeLabel(orgObj && orgObj.label, lang),
+                    code: orgObj && orgObj.code ? orgObj.code : ''
+                };
 
-        const puMappings = (tpl.planningUnits || []).map(pu => ({
-            selected: true,
-            sourcePuId: pu.id,
-            sourcePuLabel: safeLabel(pu.label, lang),
-            targetPuName: safeLabel(pu.label, lang),
-            offsetMonths: 0,
-            sourceFundingSourceId: pu.fundingSource ? pu.fundingSource.id : '',
-            sourceFundingSourceLabel: pu.fundingSource ? safeLabel(pu.fundingSource.label, lang) : '',
-            targetFundingSourceId: pu.fundingSource ? pu.fundingSource.id : '',
-            sourceBudgetId: pu.budget ? pu.budget.id : '',
-            sourceBudgetLabel: pu.budget ? safeLabel(pu.budget.label, lang) : '',
-            targetBudgetId: pu.budget ? pu.budget.id : ''
-        }));
+                const defaultTargetOrgs = srcOrgId
+                    ? [{ value: srcOrgId, label: sourceOrganisation.label, code: sourceOrganisation.code }]
+                    : [];
 
-        const paOptions = (tpl.procurementAgents || []).map(pa => ({
-            value: pa.id,
-            label: safeLabel(pa.label, lang)
-        }));
+                const shipmentMetaByPuId = new Map();
+                const paMap = new Map();
+                (programData.shipmentList || []).forEach(s => {
+                    if (s.planningUnit && s.planningUnit.id != null) {
+                        const key = String(s.planningUnit.id);
+                        const existing = shipmentMetaByPuId.get(key) || {};
+                        if (!existing.fundingSource && s.fundingSource && s.fundingSource.id) {
+                            existing.fundingSource = s.fundingSource;
+                        }
+                        if (!existing.budget && s.budget && s.budget.id) {
+                            existing.budget = s.budget;
+                        }
+                        shipmentMetaByPuId.set(key, existing);
+                    }
+                    if (s.procurementAgent && s.procurementAgent.id && !paMap.has(String(s.procurementAgent.id))) {
+                        paMap.set(String(s.procurementAgent.id), s.procurementAgent);
+                    }
+                });
 
-        this.setState({
-            sourceCountry,
-            sourceHealthAreaLabel,
-            sourceOrganisation,
-            targetCountryId: srcCountryId,
-            targetHealthAreas: defaultTargetHealthAreas,
-            targetOrganisations: defaultTargetOrgs,
-            puMappings,
-            sourceProcurementAgents: paOptions,
-            targetProcurementAgents: paOptions
-        }, () => {
-            this.regenerateProgramCopies();
-        });
+                const puMappings = (programData.planningUnitList || []).map(pu => {
+                    const meta = shipmentMetaByPuId.get(String(pu.id)) || {};
+                    const fs = meta.fundingSource;
+                    const budget = meta.budget;
+                    return {
+                        selected: true,
+                        sourcePuId: pu.id,
+                        sourcePuLabel: safeLabel(pu.label, lang),
+                        targetPuName: safeLabel(pu.label, lang),
+                        offsetMonths: 0,
+                        sourceFundingSourceId: fs ? fs.id : '',
+                        sourceFundingSourceLabel: fs ? safeLabel(fs.label, lang) : '',
+                        targetFundingSourceId: fs ? fs.id : '',
+                        sourceBudgetId: budget ? budget.id : '',
+                        sourceBudgetLabel: budget ? safeLabel(budget.label, lang) : '',
+                        targetBudgetId: budget ? budget.id : ''
+                    };
+                });
+
+                const rawPaList = Array.isArray(programData.procurementAgentList) && programData.procurementAgentList.length > 0
+                    ? programData.procurementAgentList
+                    : Array.from(paMap.values());
+                const paOptions = rawPaList.map(pa => ({
+                    value: pa.id,
+                    label: safeLabel(pa.label, lang)
+                }));
+
+                this.setState({
+                    loading: false,
+                    sourceCountry,
+                    sourceHealthAreaLabel,
+                    sourceOrganisation,
+                    targetCountryId: srcCountryId,
+                    targetHealthAreas: defaultTargetHealthAreas,
+                    targetOrganisations: defaultTargetOrgs,
+                    puMappings,
+                    sourceProcurementAgents: paOptions,
+                    targetProcurementAgents: paOptions
+                }, () => {
+                    this.regenerateProgramCopies();
+                });
+            })
+            .catch((error) => {
+                this.setState({
+                    loading: false,
+                    message: error.response && error.response.data && error.response.data.messageCode
+                        ? error.response.data.messageCode
+                        : 'static.unkownError',
+                    messageColor: 'red'
+                });
+            });
     }
 
     handleTargetCountryChange(e) {
